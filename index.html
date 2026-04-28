@@ -1,0 +1,496 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"><title>八字天机 · Bazi Tianji</title><style>
+html{scroll-behavior:smooth}
+:root{--primary:#8B0000;--gold:#DAA520;--gold-light:#FFD700;--bg:#FDF5E6;--card:#FFF;--text:#1a1205;--text-light:#999;--shadow:0 4px 20px rgba(139,0,0,0.08);--radius:16px}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+
+/* === Header === */
+header{background:linear-gradient(135deg,var(--primary),#5C0000);color:#fff;padding:50px 20px 36px;text-align:center;position:relative;overflow:hidden}
+header::before{content:'☰';position:absolute;top:-30px;right:-30px;font-size:200px;opacity:0.05;transform:rotate(15deg)}
+header h1{font-size:38px;letter-spacing:6px;color:var(--gold-light);margin-bottom:4px}
+header p{font-size:15px;opacity:0.7;color:rgba(255,215,0,0.6)}
+.lang-switch{position:absolute;top:14px;right:16px;display:flex;gap:6px}
+.lang-btn{background:rgba(255,255,255,0.15);color:#fff;border:1px solid rgba(255,255,255,0.3);padding:3px 12px;border-radius:20px;font-size:12px;cursor:pointer;transition:.2s;line-height:1.6}
+.lang-btn.active{background:var(--gold);color:var(--primary);border-color:var(--gold);font-weight:bold}
+.lang-btn:hover{background:rgba(255,255,255,0.25)}
+
+/* === Nav === */
+nav{display:flex;background:var(--card);border-bottom:1px solid #eee;position:sticky;top:0;z-index:100;overflow-x:auto;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+nav a{flex-shrink:0;padding:14px 18px;text-decoration:none;color:#666;font-size:13px;font-weight:500;border-bottom:2px solid transparent;transition:.2s;cursor:pointer;white-space:nowrap}
+nav a:hover{color:var(--primary);background:#FFF8F0}
+nav a.active{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+
+/* === Layout === */
+.container{max-width:800px;margin:0 auto;padding:20px 14px 60px}
+.page{display:none;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* === Cards === */
+.card{background:var(--card);border-radius:var(--radius);padding:24px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card-title{font-size:20px;font-weight:bold;color:var(--primary);margin-bottom:14px;text-align:center}
+
+/* === Forms === */
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;font-weight:500;color:#555;margin-bottom:4px}
+.form-group input,.form-group select{width:100%;padding:11px 14px;border:1px solid #ddd;border-radius:10px;font-size:15px;transition:.2s;background:#fff}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(218,165,32,0.15)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.form-row{grid-template-columns:1fr}}
+
+/* === Buttons === */
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 32px;border-radius:50px;font-size:16px;font-weight:600;border:none;cursor:pointer;transition:.2s;width:100%}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#CD5C5C);color:#fff}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(139,0,0,0.3)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--primary)}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(218,165,32,0.3)}
+.btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary)}
+.btn-outline:hover{background:rgba(139,0,0,0.05)}
+.btn-group{display:flex;gap:10px;margin-top:8px}
+
+/* === Bazi Grid === */
+.bazi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.bazi-pillar{text-align:center;padding:14px 6px;background:linear-gradient(135deg,#FFF8DC,#FAEBD7);border-radius:12px}
+.pillar-label{font-size:11px;color:#999;display:block;margin-bottom:2px}
+.pillar-text{font-size:30px;font-weight:bold;color:var(--primary);display:block;letter-spacing:4px}
+.pillar-extra{font-size:11px;color:#b8860b;display:block;margin-top:2px}
+@media(max-width:480px){.bazi-grid{gap:5px}.bazi-pillar{padding:10px 4px}.pillar-text{font-size:24px}}
+
+/* === Wuxing === */
+.wuxing-bar{display:flex;justify-content:space-around;gap:6px;margin-top:10px}
+.wx-item{text-align:center}
+.wx-name{font-size:14px;font-weight:bold;display:block}
+.wx-count{font-size:20px;font-weight:bold;display:block;margin-top:2px}
+.wx-bar-bg{width:30px;height:90px;background:#f5f0e8;border-radius:16px;margin:6px auto 0;position:relative;overflow:hidden}
+.wx-bar-fill{position:absolute;bottom:0;left:0;right:0;border-radius:16px;transition:height .8s ease}
+.wx-bar-fill.jin{background:linear-gradient(to top,#DAA520,#FFD700)}
+.wx-bar-fill.mu{background:linear-gradient(to top,#4CAF50,#81C784)}
+.wx-bar-fill.shui{background:linear-gradient(to top,#2196F3,#64B5F6)}
+.wx-bar-fill.huo{background:linear-gradient(to top,#F44336,#EF9A9A)}
+.wx-bar-fill.tu{background:linear-gradient(to top,#795548,#A1887F)}
+
+/* === Info === */
+.info-row{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;border-bottom:1px solid #f5f0e8}
+.info-row:last-child{border-bottom:none}
+.info-label{font-weight:500;color:#333}
+.info-value{color:var(--primary)}
+
+/* === AI Content === */
+.ai-content{background:#FFF8F0;border-radius:12px;padding:18px;min-height:100px;line-height:1.8;font-size:14px;color:#333;white-space:pre-wrap;margin-bottom:14px}
+.ai-content.loading{display:flex;align-items:center;justify-content:center;color:#999;font-size:13px}
+
+/* === Names === */
+.name-card{background:linear-gradient(135deg,#FFF8DC,#FAEBD7);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #F5E6D3;transition:.2s}
+.name-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(139,0,0,0.1)}
+.name-card .name{font-size:22px;font-weight:bold;color:var(--primary)}
+.name-card .meta{font-size:12px;color:#b8860b;margin:4px 0}
+.name-card .meaning{font-size:13px;color:#666;line-height:1.5}
+.name-card .score{display:inline-block;background:var(--gold);color:#fff;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:bold;margin-top:4px}
+
+/* === Pair === */
+.pair-result{text-align:center;padding:16px 0}
+.pair-score{font-size:54px;font-weight:bold;color:var(--gold);margin:8px 0}
+.pair-label{font-size:13px;color:#999}
+.pair-detail{margin-top:14px;font-size:14px;color:#666;line-height:1.8}
+
+/* === Daily Fortune === */
+.fortune-card{background:linear-gradient(135deg,#FFF8DC,#FAEBD7);border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #F5E6D3}
+
+/* === Marquee === */
+.marquee-box{height:200px;overflow:hidden;background:linear-gradient(135deg,#FFF8DC,#FAEBD7);border-radius:12px;padding:10px 14px;border:1px solid #F5E6D3;position:relative}
+.marquee-inner{animation:marqueeUp 20s linear infinite}
+.marquee-inner:hover{animation-play-state:paused}
+@keyframes marqueeUp{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+.marquee-item{font-size:13px;color:var(--primary);padding:6px 0;border-bottom:1px solid rgba(139,0,0,0.06);display:block}
+
+/* === Toast === */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.8);color:#fff;padding:10px 24px;border-radius:24px;font-size:14px;z-index:999;opacity:0;transition:.3s;pointer-events:none}
+.toast.show{opacity:1}
+
+/* === Spinner === */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* === Footer === */
+footer{text-align:center;padding:30px 20px;color:#999;font-size:13px}
+
+/* === History === */
+.history-item{padding:10px;border-bottom:1px solid #f5f0e8;cursor:pointer;transition:.2s}
+.history-item:hover{background:#FFF8F0}
+.history-item:last-child{border-bottom:none}
+.history-date{font-size:12px;color:#999}
+.history-bazi{font-size:14px;color:var(--primary);font-weight:500;margin-top:2px}
+
+/* === QR === */
+.qr-container{text-align:center;background:linear-gradient(135deg,#8B0000,#5C0000);border-radius:var(--radius);padding:30px 20px;margin-bottom:16px;color:#fff}
+.qr-duo{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin-bottom:10px}
+.qr-item{flex:1;min-width:180px;max-width:240px;text-align:center}
+.qr-item img{width:100%;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.3);background:#fff}
+.qr-label{font-size:16px;font-weight:bold;margin-bottom:10px;color:#FFD700;letter-spacing:2px}
+/* === Tiers === */
+.tier-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.tier-card{text-align:center;padding:18px 10px;border-radius:var(--radius);background:linear-gradient(135deg,#FFF8F0,#FFF);border:1px solid #f0e0d0;cursor:pointer;transition:.3s;position:relative;overflow:hidden}
+.tier-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(139,0,0,0.12);border-color:var(--gold)}
+.tier-card:active{transform:scale(0.96)}
+.tier-icon{font-size:36px;margin-bottom:6px}
+.tier-amount{font-size:22px;font-weight:bold;color:var(--primary)}
+.tier-name{font-size:13px;color:#999;margin:2px 0}
+.tier-desc{font-size:11px;color:#bbb}
+/* === Lotus Modal === */
+.lotus-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:1000;display:flex;align-items:center;justify-content:center;animation:fadeIn .3s}
+.lotus-modal{position:relative;width:340px;max-width:90vw;padding:30px;border-radius:20px;text-align:center;overflow:hidden;background:linear-gradient(135deg,#1a0a00,#2d0a00);border:1px solid rgba(218,165,32,0.3);box-shadow:0 10px 40px rgba(0,0,0,0.4)}
+.lotus-bg{position:absolute;top:-50%;left:-50%;width:200%;height:200%;pointer-events:none;transition:.5s}
+.lotus-bg.silver{background:radial-gradient(circle at 50% 50%, rgba(200,200,220,0.1),transparent 60%)}
+.lotus-bg.gold{background:radial-gradient(circle at 50% 50%, rgba(255,215,0,0.15),transparent 60%)}
+.lotus-bg.fire{background:radial-gradient(circle at 50% 50%, rgba(255,50,0,0.15),transparent 60%)}
+.lotus-bg.royal{background:radial-gradient(circle at 50% 50%, rgba(255,200,0,0.2),rgba(255,50,0,0.1) 40%,transparent 70%)}
+.lotus-flower{font-size:80px;position:relative;z-index:2;animation:lotusRise 1s ease-out}
+@keyframes lotusRise{0%{transform:scale(0) rotate(-30deg);opacity:0}50%{transform:scale(1.2) rotate(5deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.lotus-particles{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.lotus-particle{position:absolute;border-radius:50%;animation:particleFloat 2s ease-out forwards}
+@keyframes particleFloat{0%{transform:translateY(0) scale(0);opacity:0.8}100%{transform:translateY(-120px) scale(1.5);opacity:0}}
+.lotus-text{position:relative;z-index:3;color:#fff}
+.lotus-tier{font-size:14px;color:var(--gold);margin-top:10px}
+.lotus-amount{font-size:36px;font-weight:bold;color:#FFD700;text-shadow:0 0 20px rgba(255,215,0,0.3)}
+.lotus-bless{font-size:13px;color:rgba(255,255,255,0.6);margin:6px 0 16px}
+.qr-container .title{font-size:28px;color:#FFD700;font-weight:bold;letter-spacing:4px;margin-bottom:6px}
+.qr-container .sub{color:rgba(255,215,0,0.7);margin-bottom:16px;font-size:13px}
+.qr-container .hint{font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:14px}
+.hex-line{padding:4px 0;border-bottom:1px solid #f5f0e8}
+/* === Verse === */
+.verse-card{text-align:center;padding:30px 20px;margin-bottom:16px;background:linear-gradient(135deg,#1a0a00,#2d0a00);border-radius:var(--radius);border:1px solid rgba(218,165,32,0.3);position:relative;overflow:hidden}
+.verse-card::before{content:"卍";position:absolute;top:-10px;right:10px;font-size:120px;opacity:0.04;color:#DAA520;transform:rotate(45deg);font-family:serif}
+.verse-icon{font-size:40px;margin-bottom:10px}
+.verse-text{font-size:22px;font-weight:bold;color:#DAA520;letter-spacing:6px;line-height:1.6;text-shadow:0 0 30px rgba(218,165,32,0.3)}
+.verse-sub{font-size:17px;color:rgba(218,165,32,0.8);margin-top:8px;letter-spacing:4px}
+
+/* === Coin (Yin/Yang bars) === */
+.coin-wrap{display:flex;justify-content:center;gap:40px;padding:16px 0;perspective:600px}
+.coin{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;user-select:none;cursor:pointer;transition:transform 0.3s}
+.coin.yang{background:radial-gradient(circle at 36% 36%, #F5D060, #E8B830 30%, #D4A030 60%, #B8860B);box-shadow:0 3px 14px rgba(0,0,0,0.35),inset 0 -3px 6px rgba(0,0,0,0.2),inset 0 3px 6px rgba(255,230,150,0.25);border:3px solid #C8961E}
+.coin.yin{background:radial-gradient(circle at 36% 36%, #C8A030, #B89020 30%, #7A5C12 60%, #5C4510);box-shadow:0 3px 14px rgba(0,0,0,0.4),inset 0 -3px 6px rgba(0,0,0,0.3),inset 0 3px 6px rgba(255,200,100,0.08);border:3px solid #7A5C12}
+.coin-hole{position:absolute;width:14px;height:14px;border-radius:50%;border:3px solid;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);z-index:2}
+.coin.yang .coin-hole{border-color:rgba(80,50,10,0.4);background:rgba(100,70,15,0.2)}
+.coin.yin .coin-hole{border-color:rgba(30,15,5,0.4);background:rgba(40,20,5,0.2)}
+.coin-pattern{display:flex;flex-direction:column;align-items:center;gap:5px;z-index:3;pointer-events:none;position:relative}
+.coin-pattern .bar{display:block;width:28px;height:5px;border-radius:3px}
+.coin.yang .coin-pattern .bar{background:#5C3A00}
+.coin.yin .coin-pattern .bar{display:inline-block;width:10px;height:5px;border-radius:3px;margin:0 2px;background:#D4A84B}
+.coin.yin .coin-pattern{flex-direction:row;gap:0;position:relative}
+.coin.shk{animation:coinShake 0.35s ease-in-out}
+.coin.ld{animation:coinDrop 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes coinShake{0%{transform:rotate(0deg)}20%{transform:rotate(-18deg)}40%{transform:rotate(22deg)}60%{transform:rotate(-14deg)}80%{transform:rotate(10deg)}100%{transform:rotate(0deg)}}
+@keyframes coinDrop{0%{transform:translateY(-45px) rotate(540deg) scale(0.4);opacity:0}50%{transform:translateY(5px) rotate(270deg) scale(1.06)}75%{transform:translateY(-3px) rotate(135deg) scale(0.96)}100%{transform:translateY(0) rotate(0deg) scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="lang-switch">
+    <button class="lang-btn active" data-lang="zh">中文</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+  </div>
+  <h1 id="siteTitle">八字天机</h1>
+  <p id="siteSubtitle">AI 智能命理 · 起名 · 运势</p>
+</header>
+
+<nav id="mainNav">
+  <a class="active" data-page="bazi">🔮 八字测算</a>
+  <a data-page="naming">📛 智能起名</a>
+  <a data-page="tarot">🃏 塔牌占卜</a>
+  <a data-page="iching">☯ 六爻占卜</a>
+  <a data-page="donate">🙏 随喜结缘</a>
+  <a data-page="pair">💞 姻缘配对</a>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+
+</style></head><body>
+<div class="container">
+
+<!-- ===== 八字测算 ===== -->
+<div class="page active" id="page-bazi">
+  <div class="card">
+    <div class="card-title" data-i18n="bazi_title">🔮 八字排盘</div>
+    <div class="form-group">
+      <label data-i18n="calendar_type">历法类型</label>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button class="btn btn-sm btn-primary" id="baziCalSolar" onclick="setBaziCal('solar')" style="width:auto;padding:8px 20px;font-size:13px" data-i18n="solar">☀️ 阳历</button>
+        <button class="btn btn-sm btn-outline" id="baziCalLunar" onclick="setBaziCal('lunar')" style="width:auto;padding:8px 20px;font-size:13px" data-i18n="lunar">🌙 阴历</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label data-i18n="birth_year">出生年份</label><select id="baziYear"></select></div>
+      <div class="form-group"><label data-i18n="birth_month">出生月份</label><select id="baziMonth"></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label data-i18n="birth_day">出生日期</label><select id="baziDay"></select></div>
+      <div class="form-group"><label data-i18n="birth_hour">出生时辰</label><select id="baziHour"></select></div>
+    </div>
+    <div class="form-group"><label data-i18n="gender">性别</label><select id="baziGender"><option value="male" data-i18n="male">男</option><option value="female" data-i18n="female">女</option></select></div>
+    <button class="btn btn-primary" onclick="calcBazi()" data-i18n="bazi_btn">开始排盘</button>
+  </div>
+  <div id="baziResult" style="display:none">
+    <div class="card"><div class="card-title" data-i18n="bazi_chart">📋 八字排盘</div><div class="bazi-grid" id="baziGrid"></div><div id="baziInfo"></div></div>
+    <div class="card"><div class="card-title" data-i18n="wx_title">🌊 五行统计</div><div class="wuxing-bar" id="wuxingBar"></div></div>
+    <div class="card">
+      <div class="card-title" data-i18n="ai_title">🤖 AI 大师解读</div>
+      <div class="ai-content" id="aiContent">点击下方按钮获取AI命理解读</div>
+      <button class="btn btn-primary" id="aiBtn" onclick="getAI()" data-i18n="ai_btn">获取AI解读</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 智能起名 ===== -->
+<div class="page" id="page-naming">
+  <div class="card">
+    <div class="card-title" data-i18n="name_title">📛 智能起名</div>
+    <div class="form-group"><label data-i18n="surname">姓氏</label><input type="text" id="nameSurname" placeholder="请输入姓氏" maxlength="2"></div>
+    <div class="form-row">
+      <div class="form-group"><label data-i18n="gender">性别</label><select id="nameGender"><option value="male" data-i18n="male">男</option><option value="female" data-i18n="female">女</option></select></div>
+      <div class="form-group">
+        <label>历法类型</label>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <button class="btn btn-sm btn-primary" id="nameCalSolar" onclick="setNameCal('solar')" style="width:auto;padding:8px 20px;font-size:13px" data-i18n="solar">☀️ 阳历</button>
+          <button class="btn btn-sm btn-outline" id="nameCalLunar" onclick="setNameCal('lunar')" style="width:auto;padding:8px 20px;font-size:13px" data-i18n="lunar">🌙 阴历</button>
+        </div>
+      </div>
+    </div>
+    <div class="form-group"><label data-i18n="birth_date">出生日期</label><input type="date" id="nameDate"></div>
+    <div class="form-group" id="nameLunarGroup" style="display:none">
+      <div class="form-row">
+        <div class="form-group"><label>农历年份</label><select id="nameLunarYear"></select></div>
+        <div class="form-group"><label>农历月份</label><select id="nameLunarMonth"></select></div>
+      </div>
+      <div class="form-group"><label>农历日期</label><select id="nameLunarDay"></select></div>
+    </div>
+    <div class="form-group"><label>出生时辰</label><select id="nameHour"><option value="">不确定</option><option value="0">子时 (23-01)</option><option value="2">丑时 (01-03)</option><option value="4">寅时 (03-05)</option><option value="6">卯时 (05-07)</option><option value="8">辰时 (07-09)</option><option value="10">巳时 (09-11)</option><option value="12">午时 (11-13)</option><option value="14">未时 (13-15)</option><option value="16">申时 (15-17)</option><option value="18">酉时 (17-19)</option><option value="20">戌时 (19-21)</option><option value="22">亥时 (21-23)</option></select></div>
+    <button class="btn btn-gold" onclick="genNames()" data-i18n="name_btn">开始起名</button>
+  </div>
+  <div id="nameResult" style="display:none">
+    <div class="card" id="nameAiCard" style="display:none">
+      <div class="card-title">🤖 AI 八字分析</div>
+      <div class="ai-content" id="nameAiContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 塔牌占卜 ===== -->
+<div class="page" id="page-tarot">
+  <div class="card" style="text-align:center">
+    <div class="card-title" data-i18n="tarot_title">🃏 塔牌占卜</div>
+    <p style="color:#999;font-size:13px;margin-bottom:14px" data-i18n="tarot_sub">心诚则灵，专注你的问题，翻牌获取指引</p>
+    <div class="form-group"><label data-i18n="your_question">你的问题（选填）</label><input type="text" id="tarotQuestion" placeholder="" data-i18n="tarot_question" style="width:100%;padding:11px 14px;border:1px solid #ddd;border-radius:10px;font-size:15px"></div>
+    <button class="btn btn-primary" onclick="drawTarot()" data-i18n="tarot_btn">🔮 翻牌占卜</button>
+  </div>
+  <div id="tarotResult" style="display:none">
+    <div class="card" id="tarotCardDisplay" style="text-align:center">
+      <div class="card-title">🃏 您的塔牌</div>
+      <div id="tarotCardInner" style="padding:20px;font-size:60px;line-height:1.2"></div>
+      <div id="tarotName" style="font-size:20px;font-weight:bold;color:var(--primary);margin-top:10px"></div>
+      <div id="tarotMeaning" style="font-size:14px;color:#333;line-height:1.8;margin-top:10px;padding:0 14px"></div>
+      <div id="tarotAdvice" style="margin-top:14px;padding:14px;background:linear-gradient(135deg,#FFF8DC,#FAEBD7);border-radius:12px;font-size:14px;color:#666;line-height:1.8"></div>
+      <div id="tarotAI" style="display:none;margin-top:14px"></div>
+    </div>
+  </div>
+</div>
+<!-- ===== 六爻占卜 ===== -->
+<div class="page" id="page-iching">
+  <div class="card" style="text-align:center">
+    <div class="card-title" data-i18n="iching_title">☯ 六爻占卜</div>
+    <p style="color:#999;font-size:13px;margin-bottom:14px" data-i18n="iching_sub">心诚则灵。点击摇卦，青铜钱币将自动摇动六次，每次生成一爻，由下而上组成完整卦象</p>
+    <div class="form-group"><label data-i18n="iching_question_label">所问何事（选填）</label><input type="text" id="ichingQuestion" placeholder="" data-i18n="iching_question" style="width:100%;padding:11px 14px;border:1px solid #ddd;border-radius:10px;font-size:15px"></div>
+    <button class="btn btn-primary" id="ichingBtn" onclick="startCast()">☯ 摇卦</button>
+  </div>
+
+  <!-- 铜钱区域 -->
+  <div id="coinArea" style="display:none;text-align:center;padding:20px 0">
+    <div style="font-size:16px;color:var(--primary);margin-bottom:14px;font-weight:bold">第 <span id="coinStep">1</span> / 6 摇</div>
+    <div class="coin-wrap">
+      <div class="coin yang" id="coin0"><div class="coin-hole"></div><div class="coin-pattern"><span class="bar"></span></div></div>
+      <div class="coin yang" id="coin1"><div class="coin-hole"></div><div class="coin-pattern"><span class="bar"></span></div></div>
+      <div class="coin yang" id="coin2"><div class="coin-hole"></div><div class="coin-pattern"><span class="bar"></span></div></div>
+    </div>
+    <div style="margin-top:12px;font-size:16px;color:var(--primary);font-weight:bold" id="coinResultHint"></div>
+  </div>
+
+  <!-- 摇卦结果 -->
+  <div id="yaoResults" style="display:none">
+    <div class="card">
+      <div class="card-title">六爻记录（由下而上）</div>
+      <div id="yaoList" style="padding:6px 0"></div>
+    </div>
+  </div>
+
+  <!-- 卦象结果 -->
+  <div id="ichingResult" style="display:none">
+    <div class="card" style="text-align:center">
+      <div class="card-title">☯ 所得之卦</div>
+      <div style="padding:14px 0">
+        <div id="hexSymbol" style="font-size:72px;line-height:1.2"></div>
+        <div id="hexName" style="font-size:22px;font-weight:bold;color:var(--primary);margin-top:8px"></div>
+        <div id="hexPinyin" style="font-size:13px;color:#999"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">卦辞</div>
+      <div id="hexJudgment" style="font-size:14px;color:var(--primary);line-height:1.8;padding:4px 0;font-style:italic"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">六爻详解</div>
+      <div id="hexLines" style="font-size:13px;color:#333;line-height:2"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">卦意解析</div>
+      <div id="hexText" style="font-size:14px;color:#333;line-height:1.8"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">分项解读</div>
+      <div class="fortune-card"><div style="font-weight:bold;color:var(--primary)">💼 事业</div><p id="hexCareer" style="font-size:13px;color:#333;line-height:1.8;margin-top:6px"></p></div>
+      <div class="fortune-card"><div style="font-weight:bold;color:var(--primary)">❤️ 感情</div><p id="hexLove" style="font-size:13px;color:#333;line-height:1.8;margin-top:6px"></p></div>
+      <div class="fortune-card"><div style="font-weight:bold;color:var(--primary)">🏃 健康</div><p id="hexHealth" style="font-size:13px;color:#333;line-height:1.8;margin-top:6px"></p></div>
+      <div id="ichingAI" style="display:none;margin-top:14px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 随喜结缘 ===== -->
+<div class="page" id="page-donate">
+  <!-- 金句 -->
+  <div class="verse-card">
+    <div class="verse-icon">🪷</div>
+    <div class="verse-text">万事皆有因，而后有果</div>
+    <div class="verse-sub">求仙问卜，心诚则灵</div>
+  </div>
+  <div class="qr-container">
+    <div class="title" data-i18n="donate_title">随喜结缘</div>
+    <div class="sub" data-i18n="donate_sub">香火绵长 · 福泽自来</div>
+    <div class="qr-duo">
+      <div class="qr-item">
+        <div class="qr-label">💚 微信</div>
+        <img src="wechat-pay-qr.jpg" alt="微信收款码">
+      </div>
+      <div class="qr-item">
+        <div class="qr-label">💙 支付宝</div>
+        <img src="https://s41.ax1x.com/2026/04/27/pe5988H.jpg" alt="支付宝收款码">
+      </div>
+    </div>
+    <div class="hint" data-i18n="donate_hint">💡 长按识别二维码 · 或保存到相册扫码</div>
+  </div>
+  <div class="card">
+    <div class="card-title">🙏 感恩随喜</div>
+    <p style="font-size:13px;color:#666;text-align:center;line-height:1.8">您的支持是我们持续精进的动力。所得善款将用于维护算力，为更多有缘人提供命理指引。</p>
+  </div>
+  <div class="card">
+    <div class="card-title">🎋 随喜档位</div>
+    <p style="font-size:13px;color:#999;text-align:center;margin-bottom:16px">随缘乐助 · 功不唐捐</p>
+    <div class="tier-grid">
+      <div class="tier-card" onclick="showDonateAnim('结缘',8.88,'silver')">
+        <div class="tier-icon">🪷</div>
+        <div class="tier-amount">¥8.88</div>
+        <div class="tier-name">结缘</div>
+        <div class="tier-desc">银莲飘落 · 福泽初启</div>
+      </div>
+      <div class="tier-card" onclick="showDonateAnim('随喜',18.88,'gold')">
+        <div class="tier-icon">🌻</div>
+        <div class="tier-amount">¥18.88</div>
+        <div class="tier-name">随喜</div>
+        <div class="tier-desc">金莲绽放 · 好运自来</div>
+      </div>
+      <div class="tier-card" onclick="showDonateAnim('护持',88.88,'fire')">
+        <div class="tier-icon">🔥</div>
+        <div class="tier-amount">¥88.88</div>
+        <div class="tier-name">护持</div>
+        <div class="tier-desc">红莲护佑 · 诸事顺遂</div>
+      </div>
+      <div class="tier-card" onclick="showDonateAnim('功德主',188.88,'royal')">
+        <div class="tier-icon">👑</div>
+        <div class="tier-amount">¥188.88</div>
+        <div class="tier-name">功德主</div>
+        <div class="tier-desc">金莲万丈 · 功德无量</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📜 随喜名单</div>
+    <div class="marquee-box" id="donateMarquee"><div class="marquee-inner" id="marqueeInner"></div></div>
+  </div>
+</div>
+
+<!-- 莲花弹窗 -->
+<div id="lotusOverlay" class="lotus-overlay" style="display:none">
+  <div class="lotus-modal">
+    <div class="lotus-bg" id="lotusBg"></div>
+    <div class="lotus-flower" id="lotusFlower">🪷</div>
+    <div class="lotus-particles" id="lotusParticles"></div>
+    <div class="lotus-text">
+      <div class="lotus-tier" id="lotusTier">结缘</div>
+      <div class="lotus-amount" id="lotusAmount">¥8.88</div>
+      <div class="lotus-bless" id="lotusBless">银莲飘落 · 福泽初启</div>
+      <div class="lotus-input-area">
+        <input type="text" id="lotusName" placeholder="输入您的称呼（匿名即可）" style="width:80%;padding:10px 14px;border:1px solid #ddd;border-radius:10px;font-size:14px;text-align:center">
+      </div>
+      <button class="btn btn-gold" onclick="confirmDonate()" style="width:auto;padding:10px 40px;margin-top:8px">🙏 我已随喜</button>
+      <div style="margin-top:8px;font-size:12px;color:#999;cursor:pointer" onclick="closeLotus()">关闭</div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+
+<!-- ===== 姻缘配对 ===== -->
+<div class="page" id="page-pair">
+  <div class="card">
+    <div class="card-title" data-i18n="pair_title">💞 姻缘配对</div>
+    <p style="color:#999;font-size:13px;margin-bottom:14px;text-align:center" data-i18n="pair_sub">输入双方出生信息，查看八字合婚</p>
+  </div>
+  <!-- 方 A -->
+  <div class="card">
+    <div class="card-title" data-i18n="pair_party_a">👤 方一</div>
+    <div class="gender-group" id="pairAGroup">
+      <label data-i18n="gender">性别</label>
+      <select id="pairAGender"><option value="male" data-i18n="male">男</option><option value="female" data-i18n="female">女</option></select>
+    </div>
+    <div class="date-row">
+      <div class="form-group"><label data-i18n="birth_year">年</label><select id="pairAYear" class="sel-year"></select></div>
+      <div class="form-group"><label data-i18n="birth_month">月</label><select id="pairAMonth" class="sel-month"></select></div>
+      <div class="form-group"><label data-i18n="birth_day">日</label><select id="pairADay" class="sel-day"></select></div>
+    </div>
+  </div>
+  <!-- 方 B -->
+  <div class="card">
+    <div class="card-title" data-i18n="pair_party_b">👤 方二</div>
+    <div class="gender-group" id="pairBGroup">
+      <label data-i18n="gender">性别</label>
+      <select id="pairBGender"><option value="male" data-i18n="male">男</option><option value="female" data-i18n="female">女</option></select>
+    </div>
+    <div class="date-row">
+      <div class="form-group"><label data-i18n="birth_year">年</label><select id="pairBYear" class="sel-year"></select></div>
+      <div class="form-group"><label data-i18n="birth_month">月</label><select id="pairBMonth" class="sel-month"></select></div>
+      <div class="form-group"><label data-i18n="birth_day">日</label><select id="pairBDay" class="sel-day"></select></div>
+    </div>
+  </div>
+  <button class="btn btn-primary" onclick="calcPair()" data-i18n="pair_btn">💞 配对分析</button>
+  <div id="pairResult" style="display:none">
+    <div class="card"><div class="pair-result"><div class="pair-label" data-i18n="match_score">匹配度</div><div class="pair-score" id="pairScoreNum">0</div><div id="pairScoreLabel" style="font-size:18px;font-weight:bold"></div></div></div>
+    <div class="card"><div id="pairHeads" style="display:flex;justify-content:space-around;padding:10px 0"></div></div>
+    <div class="card" id="pairAiCard" style="display:none"><div class="card-title" data-i18n="ai_match_analysis">🤖 AI 合婚分析</div><div id="pairAiContent" style="font-size:14px;color:#333;line-height:1.8;white-space:pre-wrap"></div></div>
+  </div>
+</div>
+
+<footer>
+  <p>八字天机 · AI 智能命理平台</p>
+  <p style="font-size:12px;margin-top:4px">仅供娱乐参考 · 命运在自己手中</p>
+</footer>
+
+<script src="app-core.js"></script>
+<script src="app-utils.js"></script>
+<script src="app-names.js"></script>
+<script src="app-pages.js"></script>
+<script src="app-tarot.js"></script>
+<script src="app-iching.js"></script>
+<script src="app-init.js"></script>
+</body>
+</html>
